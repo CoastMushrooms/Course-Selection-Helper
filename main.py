@@ -168,13 +168,13 @@ def get_user_info():
     # scholar trigger for special condition
     if scholar.lower() == "dorman":
         is_scholar = True
-        tracks=['multidisciplinary', 'global studies', 'medical humanities', 'leadership & civic engagement', 'interdisciplinary digital studies']
+        tracks=['multidisciplinary', 'global studies', 'medical humanities', 'leadership & civic engagement']
         track = input("Enter your Dorman track: ").strip().lower()
         while track not in tracks:
-            track=input('Invalid track. The options are multidisciplinary, global studies, medical humanities, leadership & civic engagement, and interdisciplinary digital studies. Enter your Dorman track: ').strip().lower()
+            track=input('Invalid track. The options are multidisciplinary, global studies, medical humanities, and leadership & civic engagement. Enter your Dorman track: ').strip().lower()
     elif scholar.lower() == "dean":
         is_scholar = True
-
+    
     # eh it's restrictive rn but whatever
     import sys
     major = input("This application is only for CS majors. Are you a CS major? Enter yes or no: ").lower()
@@ -201,7 +201,7 @@ def get_completed_courses(is_scholar, all_courses):
 
     num_completed = input("How many courses have you completed or have credit for? ").strip()
     while not num_completed.isdigit():
-        num_completed=input('Invalid input. Enter an integer. How many courses have you completed or have credit for?').strip()
+        num_completed=input('Invalid input. Enter an integer. How many courses have you completed or have credit for? ').strip()
     num_completed=int(num_completed)
 
     if is_scholar and num_completed > 0:
@@ -223,7 +223,117 @@ def get_completed_courses(is_scholar, all_courses):
             if courseName == course[0].upper():
                 completed_courses.append(course)
 
-    return completed_courses, honors_taken
+    # honors track stuff
+    honorsCourses=[]
+    for course in range(honors_taken):
+        honorsCourse=input('Please specify your completed honors course code (example: CS 100)').strip().upper()
+        confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
+        while confirmHonors!='yes':
+            honorsCourse = input("Re-enter completed honors course code (example: CS 100)").strip().upper()
+            confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
+        honorsCourses.append(honorsCourse)
+        
+    if track=='multidisciplinary':
+        groupA=0
+        groupB=0
+        groupC=0
+        groupD=0
+        for course in honorsCourses:
+            course=course.rstrip('HM')
+                    
+            if 'ENGL 102' in course:
+                groupA+=1
+
+            elif 'HIST' in course or 'PHIL' in course or 'STS' in course or 'ENGL' in course:
+                groupB_split=course.split()
+                if int(groupB_split[1])>=300 and int(groupB_split[1])<=499:
+                    groupB+=1
+                else:
+                    groupA+=1
+                        
+            elif 'MGMT 390' in course or 'IE 492' in course:
+                groupB+=1
+                         
+            elif 'HSS' in course:
+                groupC_split=course.split()
+                if int(groupC_split[1])>=403 and int(groupC_split[1])<=408:
+                    groupC+=1
+                else:
+                    groupA+=1
+                        
+            elif course=='CS 491':
+                groupD=1
+
+            else:
+                groupA+=1
+                
+        if groupB>1:
+            groupA+=groupB-1
+            groupB=1
+
+        if groupC>1:
+            groupA+=groupC-1
+            groupC=1
+            
+        groupA_supplement=input('How many second major and graduate courses have you taken that count toward your honors requirement? (Only up to 2 for each & enter the total number): ').strip()
+        while not groupA_supplement.isdigit():
+            groupA_supplement=input('Invalid input. How many second major and graduate courses have you taken that count toward your honors requirement? (Only up to 2 for each & enter the total number): ').strip()
+        groupA_supplement=int(groupA_supplement)
+        if groupA_supplement>4:
+            groupA_supplement=4
+        groupA+=groupA_supplement
+
+    '''
+    if track=='medical humanities':
+        for course in honorsCourses:
+                
+    if track=='global studies':
+        for course in honorsCourses:
+                
+    if track=='leadership & civic engagement':
+        for course in honorsCourses:
+    '''
+
+    # milestone & determining remaining honors requirement
+    honorsRemaining={}
+    
+    if track=='medical humanities':
+        milestone=input('Any approved milestone experiences: research, study abroad, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:')
+    else: 
+        milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:')
+
+    honorsRemoved=0
+    if milestone.strip().lower()=='yes':
+        honorsRemoved=input('How many honors courses can you remove?').strip()
+        while not honorsRemoved.isdigit():
+            honorsRemoved=input('Invalid input. How many honors courses can you remove? ').strip()
+        honorsRemoved=int(honorsRemoved)
+        
+    if track=='multidisciplinary':
+        if honorsRemoved>4:
+            honorsRemoved=4
+        groupA+=honorsRemoved
+            
+        req_groupA=8
+        req_groupB=1
+        req_groupC=1
+        req_groupD=1
+
+        req_groupA-=groupA
+        req_groupB-=groupB
+        req_groupC-=groupC
+        req_groupD-=groupD
+
+        if req_groupA<0:
+            req_groupA=0
+
+        if req_groupD==1:
+            req_groupD='CS 491'
+
+        honorsRemaining={'A':req_groupA,'B':req_groupB,'C':req_groupC,'D':req_groupD}
+    
+
+    return completed_courses, honors_taken, honorsRemaining
 
 # get max creds
 def get_max_credits(is_scholar):
