@@ -123,30 +123,47 @@ def is_valid(user_input, valid_options):
 # load information from file
 def load_course_data():
     all_courses = []
-    file = open("CS Major Courses.txt", "r")
+    try:
+        course_file = open("CS Major Courses.txt", "r")
+        lines = course_file.readlines()
+        course_file.close()
 
-    for line in file:
-        line = line.strip()
-        if line == "":
-            continue
+        line_number = 0
+        while line_number < len(lines):
+            line = lines[line_number].strip()
+            line_number += 1
+            
+            if line == "":
+                continue
+                
+            parts = []
+            for part in line.split(","):
+                parts.append(part.strip())
 
-        parts = line.split(",")
-        # store everything from the file
-        course_code = parts[0]
-        credits = int(parts[1])
-        course_name = parts[2]
-        prerequisitesList = []
-        i = 3
-        while (i < len(parts)):
-            prerequisitesList.append(parts[i])
-            i += 1
-        
-        # store course as a list
-        course = [course_code, credits, course_name, prerequisitesList]
-        # add it
-        all_courses.append(course)
+            if len(parts) < 3:
+                print("Skipping malformed course row", line_number)
+                continue
 
-    file.close()
+            course_code = parts[0]
+            try:
+                credits = int(parts[1])
+            except ValueError:
+                print("Skipping course with invalid credits on row", line_number)
+                continue
+
+            course_name = parts[2]
+            prerequisites_list = []
+            i = 3
+            while i < len(parts):
+                if parts[i] != "":
+                    prerequisites_list.append(parts[i])
+                i += 1
+                
+            all_courses.append([course_code, credits, course_name, prerequisites_list])
+    
+    except FileNotFoundError:
+        print("Course data file not found: CS Major Courses.txt")    
+    
     return all_courses
 
 # get student info
@@ -176,7 +193,6 @@ def get_user_info():
         is_scholar = True
     
     # eh it's restrictive rn but whatever
-    import sys
     major = input("This application is only for CS majors. Are you a CS major? Enter yes or no: ").lower()
     while major!='yes':
         reevaluate=input("Invalid major. This program is only for CS majors. Would you like to reconsider? Enter yes or no: ").strip().lower()
@@ -184,7 +200,7 @@ def get_user_info():
             major=input("This program is only for CS majors. Are you a CS major? Enter yes or no: ").strip().lower()
         else: 
             print('Your major is not applicable for our program. Thank you.')
-            sys.exit()
+            return None
     major='CS'
 
     '''
@@ -196,8 +212,11 @@ def get_user_info():
     return name, scholar, is_scholar, track, major
 
 # get completed courses
-def get_completed_courses(is_scholar, all_courses):
+def get_completed_courses(is_scholar, all_courses, track_name=None):
     completed_courses = []
+    if track_name is None:
+        track_name = scholarTrack
+    track_name = track_name.strip().lower()
 
     num_completed = input("How many courses have you completed or have credit for? ").strip()
     while not num_completed.isdigit():
@@ -233,13 +252,14 @@ def get_completed_courses(is_scholar, all_courses):
             confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
         honorsCourses.append(honorsCourse)
         
-    if track=='multidisciplinary':
+    if track_name == 'multidisciplinary':
         groupA=0
         groupB=0
         groupC=0
         groupD=0
         for course in honorsCourses:
-            course=course.rstrip('HM')
+            if course.endswith("HM"):
+                course = course[:-2].rstrip()
                     
             if 'ENGL 102' in course:
                 groupA+=1
@@ -296,20 +316,29 @@ def get_completed_courses(is_scholar, all_courses):
 
     # milestone & determining remaining honors requirement
     honorsRemaining={}
-    
+    '''
     if track=='medical humanities':
         milestone=input('Any approved milestone experiences: research, study abroad, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:')
     else: 
         milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:')
-
+    '''
+    
     honorsRemoved=0
-    if milestone.strip().lower()=='yes':
-        honorsRemoved=input('How many honors courses can you remove?').strip()
-        while not honorsRemoved.isdigit():
-            honorsRemoved=input('Invalid input. How many honors courses can you remove? ').strip()
-        honorsRemoved=int(honorsRemoved)
+    if is_scholar and track_name:
+        if track_name=='medical humanities':
+            milestone=input('Any approved milestone experiences: research, study abroad, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:').strip().lower()
+        else:
+            milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:').strip().lower()
+        while milestone not in ('yes', 'no'):
+            milestone=input('Invalid input. Enter yes or no: ').strip().lower()
+
+        if milestone=='yes':
+            honorsRemoved=input('How many honors courses can you remove?').strip()
+            while not honorsRemoved.isdigit():
+                honorsRemoved=input('Invalid input. How many honors courses can you remove? ').strip()
+            honorsRemoved=int(honorsRemoved)
         
-    if track=='multidisciplinary':
+    if track_name=='multidisciplinary':
         if honorsRemoved>4:
             honorsRemoved=4
         groupA+=honorsRemoved
@@ -340,7 +369,10 @@ def get_max_credits(is_scholar):
     keep_asking = True
 
     while keep_asking:
-        max_credits = int(input("Maximum credits you want to take next semester: "))
+        max_credits_input = input("Maximum credits you want to take next semester: ").strip()
+        while not max_credits_input.isdigit():
+            max_credits_input = input("Invalid input. Enter a positive integer: ").strip()
+        max_credits = int(max_credits_input)
 
         # part timers
         if max_credits < 12:
@@ -443,10 +475,13 @@ def main():
     all_courses = load_course_data()
 
     # get student info and store it
-    name, scholar, is_scholar, track, major = get_user_info()
+    user_info = get_user_info()
+    if user_info is None:
+        return
+    name, scholar, is_scholar, track, major = user_info
 
     # get completed courses
-    completed_courses, honors_taken = get_completed_courses(is_scholar, all_courses)
+    completed_courses, honors_taken, honors_remaining = get_completed_courses(is_scholar, all_courses, track)
     print("Completed courses:", completed_courses)
 
     # get cred limit
@@ -474,4 +509,5 @@ def main():
     display_courses(recommended_courses, total_credits)
 
 # run main
-main()
+if __name__ == "__main__":
+    main()
