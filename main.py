@@ -871,8 +871,7 @@ def display_elective_options(all_courses, interests, completed_courses, in_progr
         return
 
     print("\nPOTENTIAL ELECTIVE OPTIONS")
-    print("Verify eligibility, current offerings, and DegreeWorks before registering.")
-    print("Prerequisites not present in the data are marked as unverified.")
+    # addressed
     found_option = False
     for course in all_courses:
         if "OPTION" not in course[4]:
