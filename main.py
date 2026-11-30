@@ -187,15 +187,21 @@ def get_user_info():
         scholar = input("Invalid input. Enter Dorman, Dean, or Neither: ")
 
     is_scholar = False
-    track = ""
+    track_name = ""
 
     # scholar trigger for special condition
     if scholar.lower() == "dorman":
         is_scholar = True
-        tracks=['multidisciplinary', 'global studies', 'medical humanities', 'leadership & civic engagement']
-        track = input("Enter your Dorman track: ").strip().lower()
-        while track not in tracks:
-            track=input('Invalid track. The options are multidisciplinary, global studies, medical humanities, and leadership & civic engagement. Enter your Dorman track: ').strip().lower()
+        track_name = input('Only multidisciplinary Dorman scholars are eligible for this program. Are you in the multidisciplinary track? (yes/no): ').strip().lower()
+        while track != 'yes':
+            reconsider = input('You indicated that you are not in the multidisciplianary track, meaning you are ineligible for this program. Would you like to reconsider? (yes/no): ').strip().lower()
+            if reconsider == 'yes':
+                track_name = input('Only multidisciplinary Dorman scholars are eligible for this program. Are you in the multidisciplinary track? (yes/no): ').strip().lower()
+            else:
+                print('Your track is not supported by our program. Thank you.')
+                return None
+    track='multidisciplinary'
+    
     elif scholar.lower() == "dean":
         is_scholar = True
     
@@ -206,7 +212,7 @@ def get_user_info():
         if reevaluate=='yes':
             major=input("This program is only for CS majors. Are you a CS major? Enter yes or no: ").strip().lower()
         else: 
-            print('Your major is not applicable for our program. Thank you.')
+            print('Your major is not eligible for our program. Thank you.')
             return None
     major='CS'
 
@@ -422,10 +428,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     
     honorsRemoved=0
     if is_scholar and track_name:
-        if track_name=='medical humanities':
-            milestone=input('Any approved milestone experiences: research, study abroad, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:').strip().lower()
-        else:
-            milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:').strip().lower()
+        milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:').strip().lower()
         while milestone not in ('yes', 'no'):
             milestone=input('Invalid input. Enter yes or no: ').strip().lower()
 
