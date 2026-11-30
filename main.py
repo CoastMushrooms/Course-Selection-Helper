@@ -346,14 +346,15 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
 
 
     # honors track stuff
-    honorsCourses=[]
-    for course in range(honors_taken):
-        honorsCourse=input('Please specify your completed honors course code (example: CS 100)').strip().upper()
-        confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
-        while confirmHonors!='yes':
-            honorsCourse = input("Re-enter completed honors course code (example: CS 100)").strip().upper()
+    if is_scholar and honors_taken>0:
+        honorsCourses=[]
+        for course in range(honors_taken):
+            honorsCourse=input('Please specify your completed honors course code (example: CS 100)').strip().upper()
             confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
-        honorsCourses.append(honorsCourse)
+            while confirmHonors!='yes':
+                honorsCourse = input("Re-enter completed honors course code (example: CS 100)").strip().upper()
+                confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
+            honorsCourses.append(honorsCourse)
         
     if track_name == 'multidisciplinary':
         groupA=0
@@ -441,7 +442,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
                 honorsRemoved=input('Invalid input. How many honors courses can you remove? ').strip()
             honorsRemoved=int(honorsRemoved)
         
-    if track_name=='multidisciplinary':
+    if scholar.lower() == "dorman" and track_name=='multidisciplinary':
         if honorsRemoved>4:
             honorsRemoved=4
         groupA+=honorsRemoved
@@ -460,10 +461,16 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
             req_groupA=0
 
         if req_groupD==1:
-            req_groupD='CS 491'
+           req_groupD='CS 491'
 
         honorsRemaining={'A':req_groupA,'B':req_groupB,'C':req_groupC,'D':req_groupD}
-    
+
+    elif scholar.lower() == "dean":
+        deanRemaining = 3
+        deanRemaining -= honors_taken
+        deanHonors = ''
+        for courseAmt in range(deanRemaining):
+            honorsRemaining[courseAmt+1] = deanHonors
 
     return completed_courses, in_progress_courses, honors_taken, honorsRemaining
 
@@ -675,49 +682,51 @@ honors  = [
 honorsB = ["HIST 329", "STS 308", "STS 312", "STS 315", "STS 325", "STS 363", "STS 364", "MGMT 390", "IE 492"]
 honorsC = ["HSS 404", "HSS 407"]
 
-def recommend_honors(honors_remaining, completed_courses, in_progress_courses, recommended_courses):
+def recommend_honors(honorsRemaining, completed_courses, in_progress_courses, recommended_courses):
     suggested = {}
-    if not honors_remaining:
+    if not honorsRemaining:
         return suggested
         
     completed = []
-    for course in completed_courses:
-        completed.append(course[0].upper())
-    for course in in_progress_courses:
-        completed.append(course[0].upper())
-
     recommended = []
-    for course in recommended_courses:
-        recommended.append(course[0].upper())
-
     organize = []
     
-    if 'B' in honors_remaining and honors_remaining['B']:
-        suggested['B'] = []
-        for course in honorsB:
-            if course not in completed:
-                suggested['B'].append(course)
-                if course in recommended:
-                    organize.append(course)
+    if scholar.lower() == "dorman":
+        for course in completed_courses:
+            completed.append(course[0].upper())
+        for course in in_progress_courses:
+            completed.append(course[0].upper())
+        for course in recommended_courses:
+            recommended.append(course[0].upper())
+    
+        if 'B' in honorsRemaining and honorsRemaining['B']:
+            suggested['B'] = []
+            for course in honorsB:
+                if course not in completed:
+                    suggested['B'].append(course)
+                    if course in recommended:
+                        organize.append(course)
         
-    if 'C' in honors_remaining and honors_remaining['C']:
-        suggested['C'] = []
-        for course in honorsC:
-            if course not in completed:
-                suggested['C'].append(course)
-                if course in recommended:
-                    organize.append(course)
+        if 'C' in honorsRemaining and honorsRemaining['C']:
+            suggested['C'] = []
+            for course in honorsC:
+                if course not in completed:
+                    suggested['C'].append(course)
+                    if course in recommended:
+                        organize.append(course)
                     
-    if 'D' in honors_remaining and honors_remaining['D']:
-        suggested['D'] = ['CS 491']
-        organize.append('CS 491')
+        if 'D' in honorsRemaining and honorsRemaining['D']:
+            suggested['D'] = ['CS 491']
+            organize.append('CS 491')
 
-    if 'A' in honors_remaining and honors_remaining['A']>0:
-        suggested['A'] = []
-        for course in recommended:
-            if course in honors and course not in organize:
-                suggested['A'].append(course)
-                
+        if 'A' in honorsRemaining and honorsRemaining['A']>0:
+            suggested['A'] = []
+            for course in recommended:
+                if course in honors and course not in organize:
+                    suggested['A'].append(course)
+    '''  
+    elif scholar.lower() == "dean":
+    '''
     return suggested
 
 # display suggested honors courses
@@ -949,7 +958,7 @@ def main():
     name, scholar, is_scholar, track_name, major = user_info
 
     # get completed courses
-    completed_courses, in_progress_courses, honors_taken, honors_remaining = get_completed_courses(is_scholar, all_courses, track_name)
+    completed_courses, in_progress_courses, honors_taken, honorsRemaining = get_completed_courses(is_scholar, all_courses, track_name)
     print("In-progress courses:", in_progress_courses)
 
     interests = get_user_interests()
@@ -988,7 +997,7 @@ def main():
         remaining_elective_credits
     )
     display_courses(elective_recommendations, elective_credits, "RECOMMENDED ELECTIVES")
-    honors_suggested = recommend_honors(honors_remaining, completed_courses, in_progress_courses, recommended_courses + elective_recommendations)
+    honors_suggested = recommend_honors(honorsRemaining, completed_courses, in_progress_courses, recommended_courses + elective_recommendations)
     display_honors(honors_suggested)
     display_elective_options(
         all_courses,
