@@ -273,7 +273,10 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     num_completed=int(num_completed)
 
     if is_scholar and num_completed > 0:
-        honors_taken = input("How many honors courses have you taken? ")
+        if track_name == 'dean':
+            honors_taken = input('How many YWCC honors courses have you taken? ')
+        else:
+            honors_taken = input("How many honors courses have you taken? ")
         while not honors_taken.isdigit():
             honors_taken=input('Invalid input. Enter an integer. How many honors courses have you taken?').strip()
         honors_taken=int(honors_taken)
@@ -349,12 +352,16 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     # honors track stuff
     honorsCourses=[]
 
-    if is_scholar and honors_taken>0:
+    if track_name == 'multidisciplinary' and honors_taken>0:
         for course in range(honors_taken):
             honorsCourse=input('Please specify your completed honors course code (example: CS 100)').strip().upper()
+            while len(honorsCourse.split()) < 2 or not honorsCourse.split()[1][0].isdigit():
+                honorsCourse=input('Invalid. Please enter in the format CS 100: ').strip().upper()
             confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
             while confirmHonors!='yes':
                 honorsCourse = input("Re-enter completed honors course code (example: CS 100)").strip().upper()
+                while len(honorsCourse.split()) < 2 or not honorsCourse.split()[1][0].isdigit():
+                    honorsCourse=input('Invalid. Please enter in the format CS 100: ').strip().upper()
                 confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
             honorsCourses.append(honorsCourse)
         
