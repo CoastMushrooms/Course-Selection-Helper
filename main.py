@@ -204,6 +204,7 @@ def get_user_info():
     
     elif scholar.lower() == "dean":
         is_scholar = True
+        track_name = 'dean'
     
     # eh it's restrictive rn but whatever
     major = input("This application is only for CS majors. Are you a CS major? Enter yes or no: ").lower()
@@ -346,8 +347,9 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
 
 
     # honors track stuff
+    honorsCourses=[]
+
     if is_scholar and honors_taken>0:
-        honorsCourses=[]
         for course in range(honors_taken):
             honorsCourse=input('Please specify your completed honors course code (example: CS 100)').strip().upper()
             confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
@@ -431,7 +433,8 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     '''
     
     honorsRemoved=0
-    if is_scholar and track_name:
+    
+    if track_name == 'multidisciplinary':
         milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:').strip().lower()
         while milestone not in ('yes', 'no'):
             milestone=input('Invalid input. Enter yes or no: ').strip().lower()
@@ -442,7 +445,6 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
                 honorsRemoved=input('Invalid input. How many honors courses can you remove? ').strip()
             honorsRemoved=int(honorsRemoved)
         
-    if scholar.lower() == "dorman" and track_name=='multidisciplinary':
         if honorsRemoved>4:
             honorsRemoved=4
         groupA+=honorsRemoved
@@ -465,7 +467,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
 
         honorsRemaining={'A':req_groupA,'B':req_groupB,'C':req_groupC,'D':req_groupD}
 
-    elif scholar.lower() == "dean":
+    elif track_name == 'dean':
         deanRemaining = 3
         deanRemaining -= honors_taken
         deanHonors = ''
@@ -682,7 +684,7 @@ honors  = [
 honorsB = ["HIST 329", "STS 308", "STS 312", "STS 315", "STS 325", "STS 363", "STS 364", "MGMT 390", "IE 492"]
 honorsC = ["HSS 404", "HSS 407"]
 
-def recommend_honors(honorsRemaining, completed_courses, in_progress_courses, recommended_courses):
+def recommend_honors(honorsRemaining, completed_courses, in_progress_courses, recommended_courses, track_name):
     suggested = {}
     if not honorsRemaining:
         return suggested
@@ -691,51 +693,95 @@ def recommend_honors(honorsRemaining, completed_courses, in_progress_courses, re
     recommended = []
     organize = []
     
-    if scholar.lower() == "dorman":
-        for course in completed_courses:
-            completed.append(course[0].upper())
-        for course in in_progress_courses:
-            completed.append(course[0].upper())
-        for course in recommended_courses:
-            recommended.append(course[0].upper())
-    
+    for course in completed_courses:
+        completed.append(course[0].upper())
+    for course in in_progress_courses:
+        completed.append(course[0].upper())
+    for course in recommended_courses:
+        recommended.append(course[0].upper())
+
+    if track_name == 'multidisciplinary':
         if 'B' in honorsRemaining and honorsRemaining['B']:
             suggested['B'] = []
+            suggested['B unused'] = []
             for course in honorsB:
                 if course not in completed:
-                    suggested['B'].append(course)
                     if course in recommended:
+                        suggested['B'].append(course)
                         organize.append(course)
+                    else: suggested['B unused'].append(course)
         
-        if 'C' in honorsRemaining and honorsRemaining['C']:
-            suggested['C'] = []
-            for course in honorsC:
-                if course not in completed:
+    if 'C' in honorsRemaining and honorsRemaining['C']:
+        suggested['C'] = []
+        suggested['C unused'] = []
+        for course in honorsC:
+            if course not in completed:
+                if course in recommended:
                     suggested['C'].append(course)
-                    if course in recommended:
-                        organize.append(course)
+                    organize.append(course)
+                else:
+                    suggested['C unused'].append(course)
                     
-        if 'D' in honorsRemaining and honorsRemaining['D']:
-            suggested['D'] = ['CS 491']
-            organize.append('CS 491')
+    if 'D' in honorsRemaining and honorsRemaining['D']:
+        suggested['D'] = ['CS 491']
+        organize.append('CS 491')
 
-        if 'A' in honorsRemaining and honorsRemaining['A']>0:
-            suggested['A'] = []
-            for course in recommended:
-                if course in honors and course not in organize:
-                    suggested['A'].append(course)
-    '''  
-    elif scholar.lower() == "dean":
-    '''
+    if 'A' in honorsRemaining and honorsRemaining['A']>0:
+        suggested['A'] = []
+        for course in recommended:
+            if course in honors and course not in organize:
+                suggested['A'].append(course)
+    
+    if track_name == "dean":
+        suggested['dean'] = []
+        suggested['dean unused'] = []
+        for course in honors:
+                if course.startswith('CS') or course.startswith('IS') or course.startswith('IT') or course.startswith('DS') or course.startswith('YWCC'):
+                    if course not in completed:
+                        if course in recommended:
+                            suggested['dean'].append(course)
+                        else:
+                            suggested['dean unused'].append(course)
+    
     return suggested
 
 # display suggested honors courses
-def display_honors(suggested):
-    print('\nSuggested honors courses')
-    for group in suggested:
-        print(f'Group {group} options: ')
-        for course in suggested[group]:
-            print(course)
+def display_honors(suggested, honorsRemaining):
+    if len(suggested) == 0:
+        return
+        
+    if 'dean' in suggested:
+        print('\nHONORS COURSES (check schedule for courses ending in H)')
+        print('You still need', len(honorsRemaining), 'honors course(s) offered by YWCC.')
+        if len(suggested['dean']) > 0:
+            print('Planned courses:',', '.join(suggested['dean']))
+        if len(suggested['dean unused']) > 0:
+            print("Other YWCC honors courses (check prerequisites):",", ".join(suggested['dean unused']))
+        return
+
+    print('\nHONORS COURSES (check schedule for courses ending in H or HM)')
+
+    if 'A' in suggested:
+        print('\nGroup A: you still need', honorsRemaining['A'], 'course(s), choose any honors course')
+        if len(suggested['A']) > 0:
+            print('    Planned courses:',', '.join(suggested['A']))
+
+    if 'B' in suggested: 
+        print('\nGroup B: you still need', honorsRemaining['B'], 'course(s)')
+        if len(suggested['B']) > 0:
+            print('    Planned courses:',', '.join(suggested['B']))
+        if len(suggested['B unused']) > 0:
+            print('    Other courses:',', '.join(suggested['B unused']))
+            
+    if 'C' in suggested: 
+        print('\nGroup C: you still need', honorsRemaining['C'], 'course(s)')
+        if len(suggested['C']) > 0:
+            print('    Planned courses:',', '.join(suggested['C']))
+        if len(suggested['C unused']) > 0:
+            print('    Other courses:',', '.join(suggested['C unused']))
+
+    if 'D' in suggested:
+        print('\nGroup D: you still need to take the capstone, CS 491')
     
 # return the unfilled elective and GER credit requirements
 def get_remaining_elective_credits(completed_courses, in_progress_courses):
@@ -996,8 +1042,12 @@ def main():
         remaining_elective_credits
     )
     display_courses(elective_recommendations, elective_credits, "RECOMMENDED ELECTIVES")
-    honors_suggested = recommend_honors(honorsRemaining, completed_courses, in_progress_courses, recommended_courses + elective_recommendations)
-    display_honors(honors_suggested)
+    honors_suggested = recommend_honors(honorsRemaining, completed_courses, in_progress_courses, recommended_courses + elective_recommendations, track_name)
+    display_honors(honors_suggested, honorsRemaining)
+    if track_name == 'dean' and len(honorsRemaining) == 0:
+        print('\nYou have completed your Dean Scholar requirement of 3 honors courses.')
+    if track_name == 'multidisciplinary' and len(honors_suggested) == 0:
+        print('\nYou have completed your honors requirements for the multidisciplinary track.')
     display_elective_options(
         all_courses,
         interests,
