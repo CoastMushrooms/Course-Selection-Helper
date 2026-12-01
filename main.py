@@ -1,13 +1,7 @@
 ''''
-This program basically looks through the text file and gets the NJIT CS
+This program looks through the text file and gets the NJIT CS
 courses and credit info, then compares it to the student's completed courses
 to determine what they need to do. 
-
-what needs to be added
-- Course prereqs need to be checked
-- Seperate gen eds and cs requirements
-- Check course eligibility
-- Graduation check
 '''
 
 # information about the user
@@ -190,6 +184,7 @@ def get_user_info():
     track_name = ""
 
     # scholar trigger for special condition
+    # if dorman scholar, only let those in multidisciplinary track to use
     if scholar.lower() == "dorman":
         is_scholar = True
         track_name = input('Only multidisciplinary Dorman scholars are eligible for this program. Are you in the multidisciplinary track? (yes/no): ').strip().lower()
@@ -206,7 +201,7 @@ def get_user_info():
         is_scholar = True
         track_name = 'dean'
     
-    # eh it's restrictive rn but whatever
+    # only allow CS majors to use
     major = input("This application is only for CS majors. Are you a CS major? Enter yes or no: ").lower()
     while major!='yes':
         reevaluate=input("Invalid major. This program is only for CS majors. Would you like to reconsider? Enter yes or no: ").strip().lower()
@@ -271,7 +266,9 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     while not num_completed.isdigit():
         num_completed=input('Invalid input. Enter an integer number of completed courses: ').strip()
     num_completed=int(num_completed)
-
+    
+#ask for honors courses taken
+#if dean, ask for YWCC honors courses taken
     if is_scholar and num_completed > 0:
         if track_name == 'dean':
             honors_taken = input('How many YWCC honors courses have you taken? ')
@@ -349,7 +346,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
             completed_courses.append(["HIST/HUM GER 200", 3, "History and Humanities GER 200-level", [], ["GER_HH200"], "TRANSFER"])
 
 
-    # honors track stuff
+    # ask dorman scholars for honors courses taken to see how far they are in the multidisciplinary requirements
     honorsCourses=[]
 
     if track_name == 'multidisciplinary' and honors_taken>0:
@@ -364,7 +361,8 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
                     honorsCourse=input('Invalid. Please enter in the format CS 100: ').strip().upper()
                 confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
             honorsCourses.append(honorsCourse)
-        
+
+    # determine progress with multidisciplinary track requirements
     if track_name == 'multidisciplinary':
         groupA=0
         groupB=0
@@ -429,8 +427,6 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     if track=='leadership & civic engagement':
         for course in honorsCourses:
     '''
-
-    # milestone & determining remaining honors requirement
     honorsRemaining={}
     '''
     if track=='medical humanities':
@@ -438,7 +434,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     else: 
         milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:')
     '''
-    
+    # ask for milestones to determine remaining honors requirement
     honorsRemoved=0
     
     if track_name == 'multidisciplinary':
@@ -738,7 +734,8 @@ def recommend_honors(honorsRemaining, completed_courses, in_progress_courses, re
         for course in recommended:
             if course in honors and course not in organize:
                 suggested['A'].append(course)
-    
+
+    # recommend YWCC honors courses only for Dean scholars
     if track_name == "dean":
         suggested['dean'] = []
         suggested['dean unused'] = []
