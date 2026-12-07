@@ -258,7 +258,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
 
     num_completed = input("How many courses have completed, in-progress, or AP/transfer credit do you have? ").strip()
     while not num_completed.isdigit():
-        num_completed=input('Invalid input. Enter an integer number of completed courses: ').strip()
+        num_completed=input('Invalid input. Enter an integer number of completed, in-progress, or AP/transfer credit: ').strip()
     num_completed=int(num_completed)
     
 
@@ -277,10 +277,10 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
 
     for i in range(num_completed):
         #'''loop that adds completed courses in'''
-        courseName = input("Enter completed course code (example: CS 100) (physics example: PHYS 111 and 111A): ").strip().upper()
+        courseName = input("Enter completed or in-progress course code (example: CS 100) (physics example: PHYS 111 and 111A): ").strip().upper()
         confirm=input(f'You entered course {courseName} please confirm if it is correct (yes/no): ').strip().lower()
         while confirm!='yes':
-            courseName = input("Re-enter completed course code (example: CS 100) (physics example: PHYS 111 and 111A): ").strip().upper()
+            courseName = input("Re-enter completed or in-progress course code (example: CS 100) (physics example: PHYS 111 and 111A): ").strip().upper()
             confirm=input(f'You entered course {courseName} please confirm if it is correct (yes/no): ').strip().lower()
         course_status = input("Is this course completed or in progress? ").strip().lower()
         while course_status not in ["completed", "in progress"]:
