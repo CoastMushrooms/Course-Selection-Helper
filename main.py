@@ -256,24 +256,11 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
         track_name = ""
     track_name = track_name.strip().lower()
 
-    num_completed = input("How many courses have completed, in-progress, or AP/transfer credit do you have? (including honors) ").strip()
+    num_completed = input("How many courses have completed, in-progress, or AP/transfer credit do you have? (including honors): ").strip()
     while not num_completed.isdigit():
-        num_completed=input('Invalid input. Enter an integer number of completed, in-progress, or AP/transfer credits. (including honors) ').strip()
+        num_completed=input('Invalid input. Enter an integer number of completed, in-progress, or AP/transfer credits. (including honors): ').strip()
     num_completed=int(num_completed)
-    
-
-    if is_scholar and num_completed > 0:
-        #'''ask for honors courses taken'''
-        #'''if dean, ask for YWCC honors courses taken'''
-        if track_name == 'dean':
-            honors_taken = input('How many YWCC honors courses have you taken? ')
-        else:
-            honors_taken = input("How many honors courses have you taken? ")
-        while not honors_taken.isdigit():
-            honors_taken=input('Invalid input. Enter an integer. How many honors courses have you taken?').strip()
-        honors_taken=int(honors_taken)
-    else:
-        honors_taken = 0
+    honorsCourses=[]
 
     for i in range(num_completed):
         #'''loop that adds completed courses in'''
@@ -285,8 +272,6 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
         course_status = input("Is this course completed or in progress? ").strip().lower()
         while course_status not in ["completed", "in progress"]:
             course_status = input("Enter completed or in progress: ").strip().lower()
-
-        grade = ""
         if course_status == "completed":
             if courseName == "CS 100":
                 grade = input("Enter the final grade (CS 100 requires B or better; or enter AP/TRANSFER): ").strip().upper()
@@ -328,6 +313,13 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
             else:
                 in_progress_courses.append(course_record)
 
+        isHonorsCourse = input("Is the course honors level? (yes/no): ").strip().lower()
+        while isHonorsCourse not in ("yes", "no"):
+            isHonorsCourse = input("Invalid input. Enter yes or no: Is the course honors level?").strip().lower()
+
+        if isHonorsCourse == "yes" and track_name == 'multidisciplinary':    
+            honorsCourses.append(courseName)   
+
     has_history_ger = False
     for course in completed_courses:
         if "GER_HH200" in course[4]:
@@ -340,23 +332,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
         if has_history_ger == "yes":
             completed_courses.append(["HIST/HUM GER 200", 3, "History and Humanities GER 200-level", [], ["GER_HH200"], "TRANSFER"])
 
-
     #'''ask dorman scholars for honors courses taken to see how far they are in the multidisciplinary requirements'''
-    honorsCourses=[]
-
-    if track_name == 'multidisciplinary' and honors_taken>0:
-        for course in range(honors_taken):
-            honorsCourse=input('Please specify your completed honors course code (example: CS 100)').strip().upper()
-            while len(honorsCourse.split()) < 2 or not honorsCourse.split()[1][0].isdigit():
-                honorsCourse=input('Invalid. Please enter in the format CS 100: ').strip().upper()
-            confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
-            while confirmHonors!='yes':
-                honorsCourse = input("Re-enter completed honors course code (example: CS 100)").strip().upper()
-                while len(honorsCourse.split()) < 2 or not honorsCourse.split()[1][0].isdigit():
-                    honorsCourse=input('Invalid. Please enter in the format CS 100: ').strip().upper()
-                confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
-            honorsCourses.append(honorsCourse)
-
     #'''determine progress with multidisciplinary track requirements'''
     if track_name == 'multidisciplinary':
         groupA=0
@@ -452,12 +428,12 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
 
     elif track_name == 'dean':
         deanRemaining = 3
-        deanRemaining -= honors_taken
+        deanRemaining -= len(honorsCourses)
         deanHonors = ''
         for courseAmt in range(deanRemaining):
             honorsRemaining[courseAmt+1] = deanHonors
 
-    return completed_courses, in_progress_courses, honors_taken, honorsRemaining
+    return completed_courses, in_progress_courses, len(honorsCourses), honorsRemaining
 
 def get_max_credits(is_scholar):
     #'''get max creds'''
@@ -986,7 +962,7 @@ def main():
     name, scholar, is_scholar, track_name, major = user_info
 
     #'''get completed courses'''
-    completed_courses, in_progress_courses, honors_taken, honorsRemaining = get_completed_courses(is_scholar, all_courses, track_name)
+    completed_courses, in_progress_courses, honorsCourses, honorsRemaining = get_completed_courses(is_scholar, all_courses, track_name)
     print("In-progress courses:", in_progress_courses)
 
     interests = get_user_interests()
