@@ -256,9 +256,9 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
         track_name = ""
     track_name = track_name.strip().lower()
 
-    num_completed = input("How many courses have completed, in-progress, or AP/transfer credit do you have? ").strip()
+    num_completed = input("How many courses have completed, in-progress, or AP/transfer credit do you have? (including honors) ").strip()
     while not num_completed.isdigit():
-        num_completed=input('Invalid input. Enter an integer number of completed, in-progress, or AP/transfer credit: ').strip()
+        num_completed=input('Invalid input. Enter an integer number of completed, in-progress, or AP/transfer credits. (including honors) ').strip()
     num_completed=int(num_completed)
     
 
