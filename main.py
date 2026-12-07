@@ -264,10 +264,10 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
 
     for i in range(num_completed):
         #'''loop that adds completed courses in'''
-        courseName = input("Enter completed or in-progress course code (example: CS 100) (physics example: PHYS 111 and 111A): ").strip().upper()
+        courseName = input("Enter completed or in-progress course code (example: CS 100) ").strip().upper()
         confirm=input(f'You entered course {courseName} please confirm if it is correct (yes/no): ').strip().lower()
         while confirm!='yes':
-            courseName = input("Re-enter completed or in-progress course code (example: CS 100) (physics example: PHYS 111 and 111A): ").strip().upper()
+            courseName = input("Re-enter completed or in-progress course code (example: CS 100) ").strip().upper()
             confirm=input(f'You entered course {courseName} please confirm if it is correct (yes/no): ').strip().lower()
         course_status = input("Is this course completed or in progress? ").strip().lower()
         while course_status not in ["completed", "in progress"]:
