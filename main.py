@@ -105,17 +105,17 @@ userWantsToSwap = False
 userWantsToReconsider = False
 
 def is_valid(user_input, valid_options):
-    '''global check if choices matches allowed option'''
+    #'''global check if choices matches allowed option'''
     for option in valid_options:
         if user_input.upper() == option.upper():
             return True
     return False
 
 def load_course_data():
-    '''load information from file'''
+    #'''load information from file'''
     all_courses = []
     try:
-        course_file = open("CS Major Courses.txt", "r")
+        course_file = open("CSMajorCourses.txt", "r")
         lines = course_file.readlines()
         course_file.close()
 
@@ -168,15 +168,15 @@ def load_course_data():
     return all_courses
 
 def get_user_info():
-    '''get student info'''
+    #'''get student info'''
     print("Welcome to the NJIT CS Course Advisor!")
-    '''info in'''
+    #'''info in'''
     name = input("Enter your name: ")
     while name=='':
         name=input('Invalid input. Please enter your name: ')
     
     scholar = input("Are you a Dorman Scholar, Dean Scholar, or Neither? ")
-    '''forces a decision'''
+    #'''forces a decision'''
     while not is_valid(scholar, ["Dorman", "Dean", "Neither"]):
         scholar = input("Invalid input. Enter Dorman, Dean, or Neither: ")
 
@@ -184,7 +184,7 @@ def get_user_info():
     track_name = ""
 
     if scholar.lower() == "dorman":
-        '''if dorman scholar, only let those in multidisciplinary track to use program'''
+        #'''if dorman scholar, only let those in multidisciplinary track to use program'''
         is_scholar = True
         track_name = input('Only multidisciplinary Dorman scholars are eligible for this program. Are you in the multidisciplinary track? (yes/no): ').strip().lower()
         while track_name != 'yes':
@@ -200,7 +200,7 @@ def get_user_info():
         is_scholar = True
         track_name = 'dean'
     
-    '''only allow CS majors to use'''
+    #'''only allow CS majors to use'''
     major = input("This application is only for CS majors. Are you a CS major? Enter yes or no: ").lower()
     while major!='yes':
         reevaluate=input("Invalid major. This program is only for CS majors. Would you like to reconsider? Enter yes or no: ").strip().lower()
@@ -211,16 +211,11 @@ def get_user_info():
             return None
     major='CS'
 
-    '''
-    while not is_valid(major, ["CS"]):
-        major = input("Invalid major. Enter CS: ").upper()
-    '''
-
-    '''tuple with all this info'''
+    #'''tuple with all this info'''
     return name, scholar, is_scholar, track_name, major
 
 def get_user_interests():
-    '''collect elective interests'''
+    #'''collect elective interests'''
     print("\nElective interest choices: AI_LR, AI_SYS, CYBER, CS300, TECH200, TECH300, GER_HH200, GER_HH300, GER_SOCIAL, GER_HSS, FREE")
     answer = input("Enter one or more choices separated by commas, or NONE: ").strip().upper()
     valid_interests = ["AI_LR", "AI_SYS", "CYBER", "CS300", "TECH200", "TECH300", "GER_HH200", "GER_HH300", "GER_SOCIAL", "GER_HSS", "FREE"]
@@ -244,7 +239,7 @@ def get_user_interests():
         answer = input("Invalid choices. Enter listed choices separated by commas, or NONE: ").strip().upper()
 
 def grade_meets_minimum(grade, minimum_grade):
-    '''check whether a course grade meets its minimum'''
+    #'''check whether a course grade meets its minimum'''
     grades = ["F", "D-", "D", "D+", "C-", "C", "C+", "B-", "B", "B+", "A-", "A", "A+"]
     grade = grade.upper()
     if grade in ["AP", "TRANSFER", "T"]:
@@ -254,7 +249,7 @@ def grade_meets_minimum(grade, minimum_grade):
     return grades.index(grade) >= grades.index(minimum_grade)
 
 def get_completed_courses(is_scholar, all_courses, track_name=None):
-    '''get completed courses'''
+    #'''get completed courses'''
     completed_courses = []
     in_progress_courses = []
     if track_name is None:
@@ -268,8 +263,8 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     
 
     if is_scholar and num_completed > 0:
-        '''ask for honors courses taken'''
-        '''if dean, ask for YWCC honors courses taken'''
+        #'''ask for honors courses taken'''
+        #'''if dean, ask for YWCC honors courses taken'''
         if track_name == 'dean':
             honors_taken = input('How many YWCC honors courses have you taken? ')
         else:
@@ -281,7 +276,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
         honors_taken = 0
 
     for i in range(num_completed):
-        '''loop that adds completed courses in'''
+        #'''loop that adds completed courses in'''
         courseName = input("Enter completed course code (example: CS 100) (physics example: PHYS 111 and 111A): ").strip().upper()
         confirm=input(f'You entered course {courseName} please confirm if it is correct (yes/no): ').strip().lower()
         while confirm!='yes':
@@ -346,7 +341,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
             completed_courses.append(["HIST/HUM GER 200", 3, "History and Humanities GER 200-level", [], ["GER_HH200"], "TRANSFER"])
 
 
-    '''ask dorman scholars for honors courses taken to see how far they are in the multidisciplinary requirements'''
+    #'''ask dorman scholars for honors courses taken to see how far they are in the multidisciplinary requirements'''
     honorsCourses=[]
 
     if track_name == 'multidisciplinary' and honors_taken>0:
@@ -362,7 +357,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
                 confirmHonors=input(f'You entered course {honorsCourse} please confirm if it is correct (yes/no): ').strip().lower()
             honorsCourses.append(honorsCourse)
 
-    '''determine progress with multidisciplinary track requirements'''
+    #'''determine progress with multidisciplinary track requirements'''
     if track_name == 'multidisciplinary':
         groupA=0
         groupB=0
@@ -417,25 +412,9 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
             groupA_supplement=4
         groupA+=groupA_supplement
 
-    '''
-    if track=='medical humanities':
-        for course in honorsCourses:
-                
-    if track=='global studies':
-        for course in honorsCourses:
-                
-    if track=='leadership & civic engagement':
-        for course in honorsCourses:
-    '''
     honorsRemaining={}
-    '''
-    if track=='medical humanities':
-        milestone=input('Any approved milestone experiences: research, study abroad, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:')
-    else: 
-        milestone=input('Any approved milestone experiences: research, service abroad (such as Engineers without Borders, GlobeMed, etc.), co-ops, and internships? yes/no:')
-    '''
-    
-    '''ask for milestones to determine remaining honors requirement'''
+
+    #'''ask for milestones to determine remaining honors requirement'''
     honorsRemoved=0
     
     if track_name == 'multidisciplinary':
@@ -481,7 +460,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
     return completed_courses, in_progress_courses, honors_taken, honorsRemaining
 
 def get_max_credits(is_scholar):
-    '''get max creds'''
+    #'''get max creds'''
     keep_asking = True
 
     while keep_asking:
@@ -490,7 +469,7 @@ def get_max_credits(is_scholar):
             max_credits_input = input("Invalid input. Enter a positive integer: ").strip()
         max_credits = int(max_credits_input)
 
-        '''part timers'''
+        #'''part timers'''
         if max_credits < 12:
             if is_scholar:
                 answer = input("You may lose Scholar eligibility. Reconsider? (yes/no): ")
@@ -498,12 +477,12 @@ def get_max_credits(is_scholar):
                 answer = input("You will be considered part-time. Reconsider? (yes/no): ")
             if answer.lower() == "no":
                 keep_asking = False
-        '''overtimers'''
+        #overtimers
         elif max_credits > 19 or (max_credits > 17 and not is_scholar):
             answer = input("You may have to pay extra overload tuition. Reconsider? (yes/no): ").strip().lower()
             if answer.lower() == "no":
                 keep_asking = False
-        '''normal student'''
+        #'''normal student'''
         else:
             keep_asking = False
 
@@ -521,9 +500,9 @@ def course_is_in_progress(required_course, in_progress_courses):
     return False
 
 def find_remaining_courses(all_courses, completed_courses, in_progress_courses):
-    '''find courses uncompleted'''
+    #'''find courses uncompleted'''
     remaining_courses = []
-    '''checks each in list'''
+    #'''checks each in list'''
     communication_course_added = False
     for course in all_courses:
         is_required_course = "CORE" in course[4]
@@ -536,7 +515,7 @@ def find_remaining_courses(all_courses, completed_courses, in_progress_courses):
     return remaining_courses
 
 def course_is_complete(required_course, completed_courses):
-    '''check whether a course satisfies the degree requirement'''
+    #'''check whether a course satisfies the degree requirement'''
     if "CORE_COMM" in required_course[4]:
         for completed_course in completed_courses:
             if completed_course[0].upper() in ["COM 312", "COM 313"]:
@@ -554,7 +533,7 @@ def course_is_complete(required_course, completed_courses):
     return False
 
 def determine_standing(completed_courses):
-    '''determine academic standing based on number of completed credits'''
+    #'''determine academic standing based on number of completed credits'''
     completedCredits = 0
     for course in completed_courses:
         completedCredits += course[1]
@@ -568,7 +547,7 @@ def determine_standing(completed_courses):
         return "Senior"
 
 def prerequisites_complete(checkingCourse, completed_courses):
-    '''check if prerequisites for a course are completed and have correct standing'''
+    #'''check if prerequisites for a course are completed and have correct standing'''
     prerequisitesList = checkingCourse[3]
     if prerequisitesList == ["Check for Prerequisites"]:
         return False
@@ -600,14 +579,14 @@ def prerequisites_complete(checkingCourse, completed_courses):
     return True
 
 def course_is_in_list(course_code, courses):
-    '''check whether a course code is in a list of courses'''
+    #'''check whether a course code is in a list of courses'''
     for course in courses:
         if course[0].upper() == course_code.upper():
             return True
     return False
 
 def build_course_bundle(course, remaining_courses, completed_courses, recommended_courses):
-    '''add courses that must be taken at the same time'''
+    #'''add courses that must be taken at the same time'''
     course_bundle = [course]
     current_index = 0
 
@@ -651,11 +630,11 @@ def build_course_bundle(course, remaining_courses, completed_courses, recommende
     return course_bundle
 
 def recommend_courses(remaining_courses, max_credits, completed_courses):
-    '''recommend courses based on creds'''
+    #'''recommend courses based on creds'''
     recommended_courses = []
     total_credits = 0
 
-    '''add them in if fits the conditions'''
+    #'''add them in if fits the conditions'''
     for course in remaining_courses:
         if course_is_in_list(course[0], recommended_courses):
             continue
@@ -677,7 +656,7 @@ def recommend_courses(remaining_courses, max_credits, completed_courses):
 
     return recommended_courses, total_credits
 
-'''determine suggested honors courses'''
+#'''determine suggested honors courses'''
 honors  = [
     "ENGL 102", "CS 100", "CS 114", "CS 491", "COM 312", "COM 313", "IS 350",
     "MATH 111", "MATH 222", "MATH 333", "PHYS 111",
@@ -736,7 +715,7 @@ def recommend_honors(honorsRemaining, completed_courses, in_progress_courses, re
             if course in honors and course not in organize:
                 suggested['A'].append(course)
 
-    '''recommend YWCC honors courses only for Dean scholars'''
+    #'''recommend YWCC honors courses only for Dean scholars'''
     if track_name == "dean":
         suggested['dean'] = []
         suggested['dean unused'] = []
@@ -750,7 +729,7 @@ def recommend_honors(honorsRemaining, completed_courses, in_progress_courses, re
     
     return suggested
 
-'''display suggested honors courses'''
+#'''display suggested honors courses'''
 def display_honors(suggested, honorsRemaining):
     if len(suggested) == 0:
         return
@@ -788,7 +767,7 @@ def display_honors(suggested, honorsRemaining):
     if 'D' in suggested:
         print('\nGroup D: you still need to take the capstone, CS 491')
     
-'''return the unfilled elective and GER credit requirements'''
+#'''return the unfilled elective and GER credit requirements'''
 def get_remaining_elective_credits(completed_courses, in_progress_courses):
     remaining = {
         "CS300": 15,
@@ -822,7 +801,7 @@ def get_remaining_elective_credits(completed_courses, in_progress_courses):
     return remaining
 
 def get_elective_category(course, interest, remaining):
-    '''choose an elective category that the course can satisfy'''
+    #'''choose an elective category that the course can satisfy'''
     if interest in ["AI_LR", "AI_SYS", "CYBER"]:
         if interest not in course[4]:
             return ""
@@ -836,7 +815,7 @@ def get_elective_category(course, interest, remaining):
     return ""
 
 def recommend_elective_courses(all_courses, completed_courses, in_progress_courses, core_recommendations, interests, max_credits, remaining):
-    '''recommend courses that match interests and remaining requirement slots'''
+    #'''recommend courses that match interests and remaining requirement slots'''
     recommended = []
     total_credits = 0
     elective_courses = []
@@ -901,7 +880,7 @@ def recommend_elective_courses(all_courses, completed_courses, in_progress_cours
     return recommended, total_credits
 
 def display_elective_requirements(remaining):
-    '''list the remaining requirement credits'''
+    #'''list the remaining requirement credits'''
     requirement_names = {
         "CS300": "CS electives at 300 level or above",
         "TECH200": "CS/IS/IT/DS elective at 200 level or above",
@@ -917,7 +896,7 @@ def display_elective_requirements(remaining):
         print(requirement_names[category] + ":", remaining[category], "credits")
 
 def display_elective_options(all_courses, interests, completed_courses, in_progress_courses, recommended_courses, remaining):
-    '''show matching options that cannot be prerequisite-checked from the data'''
+    #'''show matching options that cannot be prerequisite-checked from the data'''
     if len(interests) == 0:
         return
 
@@ -953,7 +932,7 @@ def display_elective_options(all_courses, interests, completed_courses, in_progr
         print("No listed options match the selected interests and remaining requirement slots.")
 
 def display_courses(recommended_courses, total_credits, heading="RECOMMENDED COURSES"):
-    '''display recommended courses'''
+    #'''display recommended courses'''
     print("\n" + heading)
 
     if len(recommended_courses) == 0:
@@ -973,7 +952,7 @@ def display_courses(recommended_courses, total_credits, heading="RECOMMENDED COU
     print("\nTotal Recommended Credits:", total_credits)
 
 def display_remaining_courses(remaining_courses, recommended_courses, completed_courses):
-    '''explain why remaining listed courses were not recommended'''
+    #'''explain why remaining listed courses were not recommended'''
     remaining_not_recommended = []
     for course in remaining_courses:
         if course not in recommended_courses:
@@ -993,34 +972,34 @@ def display_remaining_courses(remaining_courses, recommended_courses, completed_
             print("Not recommended this term because of the credit limit.")
 
 def main():
-    '''main program'''
-    '''load course info'''
+    #'''main program'''
+    #'''load course info'''
     all_courses = load_course_data()
     if len(all_courses) == 0:
         print("The course advisor cannot continue without course data.")
         return
 
-    '''get student info and store it'''
+    #'''get student info and store it'''
     user_info = get_user_info()
     if user_info is None:
         return
     name, scholar, is_scholar, track_name, major = user_info
 
-    '''get completed courses'''
+    #'''get completed courses'''
     completed_courses, in_progress_courses, honors_taken, honorsRemaining = get_completed_courses(is_scholar, all_courses, track_name)
     print("In-progress courses:", in_progress_courses)
 
     interests = get_user_interests()
-    '''get cred limit'''
+    #'''get cred limit'''
     max_credits = get_max_credits(is_scholar)
 
-    '''get remaining courses'''
+    #'''get remaining courses'''
     remaining_courses = find_remaining_courses(all_courses, completed_courses, in_progress_courses)
 
-    '''recommend courses and store it'''
+    #'''recommend courses and store it'''
     recommended_courses, total_credits = recommend_courses(remaining_courses, max_credits, completed_courses)
 
-    '''display everything yaya'''
+    #'''display everything yaya'''
     print("\nHello", name + "!")
     print("Major:", major)
     print("Scholar Status:", scholar)
@@ -1081,6 +1060,6 @@ def main():
     total_recommended_credits = total_credits + elective_credits
     print("\nTotal credits recommended for next semester:", total_recommended_credits)
 
-'''run main'''
+#'''run main'''
 if __name__ == "__main__":
     main()
