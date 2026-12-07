@@ -317,7 +317,7 @@ def get_completed_courses(is_scholar, all_courses, track_name=None):
         while isHonorsCourse not in ("yes", "no"):
             isHonorsCourse = input("Invalid input. Enter yes or no: Is the course honors level?").strip().lower()
 
-        if isHonorsCourse == "yes" and track_name == 'multidisciplinary':    
+        if isHonorsCourse == "yes":    
             honorsCourses.append(courseName)   
 
     has_history_ger = False
